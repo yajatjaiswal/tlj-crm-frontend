@@ -1,4 +1,5 @@
-import { Sparkles, X } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Sparkles } from "lucide-react";
 import { formatWhatsNewDate } from "../../utils/whatsNew";
 
 const TAG_STYLES = {
@@ -13,13 +14,17 @@ const WhatsNewModal = ({
   items = [],
   unreadCount = 0,
 }) => {
+  const [hasRead, setHasRead] = useState(false);
+  const hasUpdates = items.length > 0;
+
+  useEffect(() => {
+    if (isOpen) setHasRead(false);
+  }, [isOpen]);
+
   if (!isOpen) return null;
 
   return (
-    <div
-      className="fixed inset-0 z-[90] flex items-center justify-center bg-slate-900/45 p-4 backdrop-blur-[2px]"
-      onClick={onClose}
-    >
+    <div className="fixed inset-0 z-[90] flex items-center justify-center bg-slate-900/45 p-4 backdrop-blur-[2px]">
       <div
         className="flex max-h-[88vh] w-full max-w-lg flex-col overflow-hidden rounded-2xl bg-white shadow-2xl"
         onClick={(event) => event.stopPropagation()}
@@ -44,14 +49,6 @@ const WhatsNewModal = ({
               </p>
             </div>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-lg p-2 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700"
-            aria-label="Close what's new"
-          >
-            <X size={18} />
-          </button>
         </div>
 
         <div className="min-h-0 flex-1 overflow-y-auto bg-slate-50 px-5 py-4">
@@ -115,11 +112,23 @@ const WhatsNewModal = ({
           )}
         </div>
 
-        <div className="border-t border-slate-200 bg-white px-5 py-3">
+        <div className="border-t border-slate-200 bg-white px-5 py-4">
+          {hasUpdates ? (
+            <label className="mb-3 flex cursor-pointer items-start gap-2.5 text-sm text-slate-700">
+              <input
+                type="checkbox"
+                checked={hasRead}
+                onChange={(event) => setHasRead(event.target.checked)}
+                className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300 text-brand focus:ring-brand"
+              />
+              <span>I have read the updates above.</span>
+            </label>
+          ) : null}
           <button
             type="button"
             onClick={onClose}
-            className="inline-flex h-10 w-full items-center justify-center rounded-xl bg-brand px-4 text-sm font-semibold text-white hover:bg-brand-hover"
+            disabled={hasUpdates && !hasRead}
+            className="inline-flex h-10 w-full items-center justify-center rounded-xl bg-brand px-4 text-sm font-semibold text-white hover:bg-brand-hover disabled:cursor-not-allowed disabled:bg-slate-300"
           >
             Got it
           </button>
