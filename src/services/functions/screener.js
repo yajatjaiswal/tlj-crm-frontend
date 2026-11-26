@@ -596,7 +596,7 @@ export const getLeadSummaryData = async (leadId) => {
 
 export const generateBankingUrl = async ({ lead_id, bank_opt }) => {
   try {
-    const res = await axiosInstance.post("/lead/generate-banking-url", {
+    const res = await axiosInstance.post("/lead/generate-banking-url-cams", {
       lead_id,
       bank_opt,
     });

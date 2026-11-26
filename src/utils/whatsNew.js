@@ -16,7 +16,20 @@
 
 export const WHATS_NEW_STORAGE_KEY = "sfl-crm:whats-new:seen-ids";
 
-export const WHATS_NEW_ITEMS = [];
+export const WHATS_NEW_ITEMS = [
+  {
+    id: "disbursed-banking-link-cams-2026-11",
+    title: "Banking link on disbursed leads",
+    summary:
+      "You can send a banking link after a lead is disbursed.",
+    points: [
+      "Open the lead and use Send Banking Link even when the stage is Disbursed."
+    ],
+    date: "2026-11-26",
+    tag: "Improved",
+    roles: ["ADMIN", "SALES-OPS", "CREDIT-HEAD", "CREDIT-ANALYST", "DISBURSAL-HEAD"],
+  },
+];
 
 function normalizeRole(role) {
   return String(role || "")
