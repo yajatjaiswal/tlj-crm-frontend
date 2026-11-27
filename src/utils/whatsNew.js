@@ -18,15 +18,18 @@ export const WHATS_NEW_STORAGE_KEY = "sfl-crm:whats-new:seen-ids";
 
 export const WHATS_NEW_ITEMS = [
   {
-    id: "disbursed-banking-link-cams-2026-11",
+    id: "disbursed-banking-link-consent-2026-11-27",
     title: "Banking link on disbursed leads",
     summary:
-      "You can send a banking link after a lead is disbursed.",
+      "You can send a banking link after a reloan is disbursed so the customer can consent to banking fetches for the next 30 days.",
     points: [
-      "Open the lead and use Send Banking Link even when the stage is Disbursed."
+      "Open the lead and use Send Banking Link even when the stage is Disbursed.",
+      "Purpose: this is for reloan customers who either prepay their existing loan or receive their current month's salary after the reloan has been disbursed.",
+      "The Credit Executive can share the Banking Link after reloan disbursement to obtain the customer's explicit consent for fetching banking transactions for the upcoming 30 days.",
+      "Objective: monitor post-disbursement salary credits and banking transactions for the next 30 days, for better credit monitoring and risk assessment on reloan customers.",
     ],
-    date: "2026-11-26",
-    tag: "Improved",
+    date: "2026-11-27",
+    tag: "New",
     roles: ["ADMIN", "SALES-OPS", "CREDIT-HEAD", "CREDIT-ANALYST", "DISBURSAL-HEAD"],
   },
 ];
