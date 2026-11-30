@@ -12,12 +12,14 @@ export const ACTION_PAN_PERMISSION_EMAILS = [
   "finance@theloanjunction.com",
   "harshit.g@theloanjunction.com",
   "anuragg@blinkrloan.com",
-  "lokesh@theloanjunction.com"
+  "lokesh@theloanjunction.com",
+  "monu.t@creditbridgetechnologies.com"
 ];
 
 export const GET_OTP_PERMISSION_EMAILS = [
   "admin@theloanjunction.com",
-  "gunjan.k@creditbridgetechnologies.com"
+  "gunjan.k@creditbridgetechnologies.com",
+  "monu.t@creditbridgetechnologies.com"
 ];
 
 export const EDIT_SANCTION_PERMISSION_EMAILS = [
@@ -32,7 +34,8 @@ export const EDIT_SANCTION_PERMISSION_EMAILS = [
   "finance@theloanjunction.com",
   "harshit.g@theloanjunction.com",
   "anuragg@blinkrloan.com",
-  "lokesh@theloanjunction.com"
+  "lokesh@theloanjunction.com",
+  "monu.t@creditbridgetechnologies.com"
 ];
 
 /** Frontend-only allowlist for Geofence Whitelist admin page */
@@ -48,6 +51,8 @@ export const GEOFENCE_WHITELIST_PERMISSION_EMAILS = [
   "finance@theloanjunction.com",
   "harshit.g@theloanjunction.com",
   "anuragg@blinkrloan.com",
+  "lokesh@theloanjunction.com",
+  "monu.t@creditbridgetechnologies.com"
 ];
 
 export const isActionPanPermissionEmail = (email) =>
