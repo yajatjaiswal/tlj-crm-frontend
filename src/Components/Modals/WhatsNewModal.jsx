@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Sparkles } from "lucide-react";
-import { formatWhatsNewDate } from "../../utils/whatsNew";
+import { formatWhatsNewDate, readSeenWhatsNewIds } from "../../utils/whatsNew";
 
 const TAG_STYLES = {
   New: "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200",
@@ -15,11 +15,29 @@ const WhatsNewModal = ({
   unreadCount = 0,
 }) => {
   const [hasRead, setHasRead] = useState(false);
+  const [ackedIds, setAckedIds] = useState(() => new Set());
   const hasUpdates = items.length > 0;
+  const seenIds = isOpen ? readSeenWhatsNewIds() : new Set();
+  const itemsNeedingAck = items.filter(
+    (item) => item.requireReadAck && item.id && !seenIds.has(String(item.id))
+  );
+  const ackComplete = itemsNeedingAck.every((item) => ackedIds.has(item.id));
 
   useEffect(() => {
-    if (isOpen) setHasRead(false);
+    if (isOpen) {
+      setHasRead(false);
+      setAckedIds(new Set());
+    }
   }, [isOpen]);
+
+  const toggleItemAck = (id) => {
+    setAckedIds((current) => {
+      const next = new Set(current);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
 
   if (!isOpen) return null;
 
@@ -105,6 +123,18 @@ const WhatsNewModal = ({
                         ))}
                       </ul>
                     ) : null}
+                    {item.requireReadAck &&
+                    itemsNeedingAck.some((pending) => pending.id === item.id) ? (
+                      <label className="mt-3 flex cursor-pointer items-start gap-2.5 border-t border-slate-100 pt-3 text-sm font-medium text-slate-800">
+                        <input
+                          type="checkbox"
+                          checked={ackedIds.has(item.id)}
+                          onChange={() => toggleItemAck(item.id)}
+                          className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300 text-brand focus:ring-brand"
+                        />
+                        <span>I have read this update.</span>
+                      </label>
+                    ) : null}
                   </li>
                 );
               })}
@@ -127,7 +157,7 @@ const WhatsNewModal = ({
           <button
             type="button"
             onClick={onClose}
-            disabled={hasUpdates && !hasRead}
+            disabled={(hasUpdates && !hasRead) || !ackComplete}
             className="inline-flex h-10 w-full items-center justify-center rounded-xl bg-brand px-4 text-sm font-semibold text-white hover:bg-brand-hover disabled:cursor-not-allowed disabled:bg-slate-300"
           >
             Got it

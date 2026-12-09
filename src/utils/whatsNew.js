@@ -12,11 +12,28 @@
  * - date: YYYY-MM-DD
  * - tag: "New" | "Improved" | "Fix"
  * - roles: optional role list (uppercase). Omit to show for everyone.
+ * - requireReadAck: optional. When true, an unread item needs its own
+ *   "I have read this update" check before the dialog can close.
  */
 
 export const WHATS_NEW_STORAGE_KEY = "sfl-crm:whats-new:seen-ids";
 
 export const WHATS_NEW_ITEMS = [
+  {
+    id: "crif-report-documents-2026-12-09",
+    title: "CRIF credit report is now in the CRM",
+    summary:
+      "The CRIF bureau report is now part of the lead file, and you can open it from Documents while you review the customer.",
+    points: [
+      "Open the lead and go to Documents.",
+      "Find CRIF Report in the document list, with the other files on that lead.",
+      "Open it there to read the bureau report while you work the customer.",
+      "The report stays on the lead, so the same file is there the next time you open Documents.",
+    ],
+    date: "2026-12-09",
+    tag: "New",
+    requireReadAck: true,
+  },
   {
     id: "disbursed-banking-link-consent-2026-11-27",
     title: "Banking link on disbursed leads",
