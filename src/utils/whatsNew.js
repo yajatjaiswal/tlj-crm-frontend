@@ -20,17 +20,18 @@ export const WHATS_NEW_STORAGE_KEY = "sfl-crm:whats-new:seen-ids";
 
 export const WHATS_NEW_ITEMS = [
   {
-    id: "crif-report-documents-2026-12-09",
-    title: "CRIF credit report is now in the CRM",
+    id: "crif-report-credit-team-2026-12-09",
+    title: "🚨 IMPORTANT: CREDIT TEAM – CRIF REPORT",
     summary:
-      "The CRIF bureau report is now part of the lead file, and you can open it from Documents while you review the customer.",
+      "CRIF Bureau is already integrated into the CRM. Credit Executives must use the CRIF Report with CIBIL before a credit approval.",
     points: [
-      "Open the lead and go to Documents.",
-      "Find CRIF Report in the document list, with the other files on that lead.",
-      "Open it there to read the bureau report while you work the customer.",
-      "The report stays on the lead, so the same file is there the next time you open Documents.",
+      "Refer to the CRIF Report for additional customer verification and stronger underwriting.",
+      "Compare both the CIBIL and CRIF Reports available in the CRM.",
+      "Use CRIF insights for eligibility assessment and for Credit Audit and Approval.",
+      "📍 PATH: Complete Details → Documents → CRIF REPORT (Download)",
+      "⚠️ Ensure effective use of both bureau reports before making credit approval decisions.",
     ],
-    date: "2026-12-09",
+    date: "2026-12-10",
     tag: "New",
     requireReadAck: true,
   },
