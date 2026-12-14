@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { UserCircle } from "lucide-react";
-import toast from "react-hot-toast";
 
 import ErrorBoundary from "../../Components/ErrorBoundary";
 import ErrorFallback from "../../Components/ErrorFallback";
@@ -9,11 +8,7 @@ import SearchField from "../../Components/Table/SearchField";
 import Pagination from "../../Components/Pagination/Pagination";
 import TableHeader from "../../Components/Table/TableHeader";
 import LeadRow from "../../Components/Table/LeadRow";
-import ActionModal from "../../Components/Modals/ActionModal";
-import {
-  assignNotTakenReloanLead,
-  getNotTakenReloanLeads,
-} from "../../services/functions/screener";
+import { getNotTakenReloanLeads } from "../../services/functions/screener";
 import { usePaginationState } from "../../hooks/usePaginationState";
 
 const NotTakenReloanLeadsWithErrorBoundary = () => {
@@ -26,11 +21,7 @@ const NotTakenReloanLeadsWithErrorBoundary = () => {
 
 const NotTakenReloanLeads = () => {
   const [itemsPerPage, setItemsPerPage] = useState(10);
-  const queryClient = useQueryClient();
   const [expandedRow, setExpandedRow] = useState(null);
-  const [loadingStates, setLoadingStates] = useState({});
-  const [showAssignModal, setShowAssignModal] = useState(false);
-  const [selectedLead, setSelectedLead] = useState(null);
 
   const getSearchStorageKey = () => {
     if (typeof window === "undefined") return null;
@@ -59,18 +50,6 @@ const NotTakenReloanLeads = () => {
     queryFn: getNotTakenReloanLeads,
     staleTime: 0,
     gcTime: 0,
-  });
-
-  const { mutateAsync: mutateAssignLeadAsync } = useMutation({
-    mutationFn: assignNotTakenReloanLead,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["not-taken-reloan-leads"] });
-      queryClient.invalidateQueries({ queryKey: ["my-not-taken-reloan-leads"] });
-    },
-    onError: (err) => {
-      toast.error(err?.message || "Failed to assign lead");
-      setLoadingStates({});
-    },
   });
 
   useEffect(() => {
@@ -121,47 +100,6 @@ const NotTakenReloanLeads = () => {
 
   const handleRowClick = (lead) => {
     setExpandedRow(expandedRow === lead.id ? null : lead.id);
-  };
-
-  const handleSingleAssign = (lead, e) => {
-    e.stopPropagation();
-    setSelectedLead(lead);
-    setShowAssignModal(true);
-  };
-
-  const confirmAssign = async () => {
-    if (!selectedLead) return;
-
-    const leadId = selectedLead.id;
-    if (!leadId) {
-      toast.error("Lead ID not available");
-      return;
-    }
-
-    setLoadingStates((prev) => ({ ...prev, [leadId]: true }));
-
-    try {
-      await mutateAssignLeadAsync(leadId);
-      toast.success("Lead assigned successfully");
-      setLoadingStates({});
-      setSelectedLead(null);
-      setShowAssignModal(false);
-      refetch();
-    } catch {
-      setLoadingStates((prev) => {
-        const next = { ...prev };
-        delete next[leadId];
-        return next;
-      });
-    }
-  };
-
-  const handleModalOutsideClick = (e) => {
-    if (e.target === e.currentTarget) {
-      setShowAssignModal(false);
-      setSelectedLead(null);
-      setLoadingStates({});
-    }
   };
 
   return (
@@ -229,7 +167,7 @@ const NotTakenReloanLeads = () => {
                       hideSelectColumn={true}
                       showLoanNo={true}
                       showDateReceived={true}
-                      showActions={true}
+                      showActions={false}
                     />
                   </thead>
                   <tbody>
@@ -239,18 +177,17 @@ const NotTakenReloanLeads = () => {
                         row={lead}
                         expandedRow={expandedRow}
                         selectedRows={new Set()}
-                        loadingStates={loadingStates}
+                        loadingStates={{}}
                         handleRowClick={handleRowClick}
                         enableRowExpandOnClick={false}
-                        isActionButtonNeeded={true}
+                        isActionButtonNeeded={false}
                         isSelectButtonNeeded={false}
                         toggleSelection={() => {}}
-                        handleSingleAction={handleSingleAssign}
-                        modalButtonText="Assign"
+                        handleSingleAction={() => {}}
                         showLoanNo={true}
                         showDateReceived={true}
                         isDetailedViewNeeded={false}
-                        showActions={true}
+                        showActions={false}
                       />
                     ))}
                   </tbody>
@@ -291,20 +228,6 @@ const NotTakenReloanLeads = () => {
           </div>
         </div>
       </div>
-
-      <ActionModal
-        showModal={showAssignModal}
-        handleModalOutsideClick={handleModalOutsideClick}
-        selectedLead={selectedLead}
-        selectedRows={new Set()}
-        setShowModal={setShowAssignModal}
-        setSelectedLead={setSelectedLead}
-        confirmAction={confirmAssign}
-        actionButtonText="Assigning..."
-        modalTitle={`Assign Lead ${selectedLead?.lead_no || selectedLead?.id || ""}`}
-        modalDescription="Are you sure you want to assign this lead?"
-        modalButtonText="Assign"
-      />
     </div>
   );
 };
