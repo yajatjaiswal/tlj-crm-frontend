@@ -13,7 +13,21 @@ export const signIn = async ({ email, password, latitude, longitude, location })
     return res.data;
   } catch (err) {
     console.log("error from signIn----->>>", err);
-    throw new Error(err.res.message);
+    const data = err.response?.data;
+    const apiMessage =
+      (typeof data === "string" && data.trim()) ||
+      data?.message ||
+      data?.error ||
+      data?.msg ||
+      null;
+
+    if (!err.response) {
+      throw new Error("Network error. Please check your connection.");
+    }
+
+    const error = new Error(apiMessage || "Login failed. Please try again.");
+    error.response = err.response;
+    throw error;
   }
 };
 

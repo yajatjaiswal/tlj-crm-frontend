@@ -181,23 +181,16 @@ const SignIn = () => {
     },
     onError: (error) => {
       setIsSubmitting(false);
-      if (error.response) {
-        const errorMessage = error.response.data.message || "An error occurred";
-        setErrors((prev) => ({ ...prev, general: errorMessage }));
-        toast.error(errorMessage);
-      } else if (error.request) {
-        setErrors((prev) => ({
-          ...prev,
-          general: "Network error. Please check your connection.",
-        }));
-        toast.error("Network error. Please check your connection.");
-      } else {
-        setErrors((prev) => ({
-          ...prev,
-          general: "An unexpected error occurred",
-        }));
-        toast.error("An unexpected error occurred");
-      }
+      const data = error.response?.data;
+      const errorMessage =
+        (typeof data === "string" && data.trim()) ||
+        data?.message ||
+        data?.error ||
+        data?.msg ||
+        error.message ||
+        "An unexpected error occurred";
+      setErrors((prev) => ({ ...prev, general: errorMessage }));
+      toast.error(errorMessage);
     },
   });
 
