@@ -16,9 +16,24 @@
  *   "I have read this update" check before the dialog can close.
  */
 
-export const WHATS_NEW_STORAGE_KEY = "sfl-crm:whats-new:seen-ids";
+export const WHATS_NEW_STORAGE_KEY = "tlj-crm:whats-new:seen-ids";
 
 export const WHATS_NEW_ITEMS = [
+  {
+    id: "authenticator-login-2026-12-16",
+    title: "Sign in with an authenticator app",
+    summary:
+      "After your password, set up Google Authenticator or Microsoft Authenticator if you have not already. You are signed in once that setup succeeds.",
+    points: [
+      "The login page still asks only for your email and password.",
+      "If no authenticator is set up, the next screen shows a QR code. Scan it with Google Authenticator or Microsoft Authenticator, then enter the 6-digit code.",
+      "Later sign-ins ask for the current code from that app after your password.",
+      "If you lose the phone, ask an admin to reset your authenticator so you can set it up again.",
+    ],
+    date: "2026-12-16",
+    tag: "New",
+    requireReadAck: true,
+  },
   {
     id: "crif-report-credit-team-2026-12-09",
     title: "🚨 IMPORTANT: CREDIT TEAM – CRIF REPORT",
@@ -33,7 +48,7 @@ export const WHATS_NEW_ITEMS = [
     ],
     date: "2026-12-10",
     tag: "New",
-    requireReadAck: true,
+    requireReadAck: false,
   },
   {
     id: "disbursed-banking-link-consent-2026-11-27",

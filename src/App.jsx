@@ -20,6 +20,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import ForgetPassword from "./Components/ForgetPassword";
 import AddEmployee from "./Pages/admin/AddEmployee";
+import ManageEmployees from "./Pages/admin/ManageEmployees";
 import ProtectedRoute from "./Components/ProtectedRoute";
 import AssignedLeads from "./Pages/credit-analyst/AssignedLeads";
 import BreRejectedLeads from "./Pages/credit-analyst/BreRejectedLeads";
@@ -120,6 +121,8 @@ function App() {
                     />
                     <Route index path="dashboard" element={<Dashboard />} />
                     <Route path="add-employee" element={<AddEmployee />} />
+                    <Route path="manage-employees" element={<ManageEmployees />} />
+                    <Route path="reset-authenticator" element={<Navigate to="/admin/manage-employees" replace />} />
                     <Route path="action-pan" element={<ActionPan />} />
                     <Route
                       path="geofence-whitelist"
@@ -459,6 +462,16 @@ function App() {
                     />
                     <Route path="action-pan" element={<ActionPan />} />
                   </Route>
+
+                  <Route
+                    path="hr-team"
+                    element={<Navigate to="/hr-team/add-employee" replace />}
+                  />
+                  <Route path="hr-team/add-employee" element={<AddEmployee />} />
+                  <Route
+                    path="hr-team/manage-employees"
+                    element={<ManageEmployees />}
+                  />
 
                   <Route
                     path="quality-checker"

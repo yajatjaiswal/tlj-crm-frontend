@@ -20,13 +20,14 @@ export const userSlice = createSlice({
       state.selectedRole = action.payload;
     },
     loginAction: (state, action) => {
-      const { roles, f_name, l_name, email } = action.payload;
+      const roles = Array.isArray(action.payload?.roles) ? action.payload.roles : [];
+      const { f_name, l_name, email } = action.payload || {};
       state.isAuthenticated = true;
       state.allRoles = roles;
       state.f_name = f_name;
       state.l_name = l_name;
       state.email = email || "";
-      state.selectedRole = action.payload.roles[0].toLowerCase();
+      state.selectedRole = String(roles[0] || "").toLowerCase();
     },
     logoutAction: (state) => {
       return userInitialState;

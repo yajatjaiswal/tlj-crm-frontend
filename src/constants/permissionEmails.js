@@ -71,3 +71,37 @@ export const isEditSanctionPermissionEmail = (email) =>
 
 export const isGeofenceWhitelistPermissionEmail = (email) =>
   GEOFENCE_WHITELIST_PERMISSION_EMAILS.includes(normalizeEmail(email));
+
+export const EMPLOYEE_MANAGE_PERMISSION_EMAILS = [
+  "yajat.j@creditbridgetechnologies.com",
+  "uvesh.a@creditbridgetechnologies.com",
+];
+
+export const isEmployeeManagePermissionEmail = (email) =>
+  EMPLOYEE_MANAGE_PERMISSION_EMAILS.includes(normalizeEmail(email));
+
+export const ADD_EMPLOYEE_MANAGE_PERMISSION_EMAILS = [
+  "yajat.j@creditbridgetechnologies.com",
+  "uvesh.a@creditbridgetechnologies.com",
+];
+
+export const isAddEmployeeManagePermissionEmail = (email) =>
+  ADD_EMPLOYEE_MANAGE_PERMISSION_EMAILS.includes(normalizeEmail(email));
+
+const hasRole = (roles, roleName) =>
+  (Array.isArray(roles) ? roles : []).some(
+    (role) => String(role || "").toUpperCase() === roleName
+  );
+
+export const isHrTeamRole = (roles) => hasRole(roles, "HR-TEAM");
+
+export const canAddEmployee = (roles, email) =>
+  isHrTeamRole(roles) ||
+  (hasRole(roles, "ADMIN") && isAddEmployeeManagePermissionEmail(email));
+
+export const canManageEmployees = (roles, email) =>
+  isHrTeamRole(roles) ||
+  (hasRole(roles, "ADMIN") && isEmployeeManagePermissionEmail(email));
+
+export const AUTHENTICATOR_RESET_PERMISSION_EMAILS = EMPLOYEE_MANAGE_PERMISSION_EMAILS;
+export const isAuthenticatorResetPermissionEmail = isEmployeeManagePermissionEmail;

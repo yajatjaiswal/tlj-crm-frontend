@@ -270,6 +270,39 @@ export const getAllEmployees = async (options = {}) => {
   }
 };
 
+
+export const resetEmployeeAuthenticator = async (employeeId) => {
+  try {
+    const res = await axiosInstance.post(`/employee/authenticator/reset/${employeeId}`);
+    return res.data;
+  } catch (error) {
+    throw new Error(error.response?.data?.message || "Could not reset the authenticator.");
+  }
+};
+
+export const updateManagedEmployee = async ({ id, f_name, l_name, email, mobile }) => {
+  try {
+    const res = await axiosInstance.put(`/employee/manage/${id}`, {
+      f_name,
+      l_name,
+      email,
+      mobile,
+    });
+    return res.data;
+  } catch (error) {
+    throw new Error(error.response?.data?.message || "Could not update the employee.");
+  }
+};
+
+export const setManagedEmployeeActive = async ({ id, is_active }) => {
+  try {
+    const res = await axiosInstance.patch(`/employee/manage/${id}/active`, { is_active });
+    return res.data;
+  } catch (error) {
+    throw new Error(error.response?.data?.message || "Could not change the employee status.");
+  }
+};
+
 export const updateSanctionAmount = async (panNumber, data) => {
   try {
     // const res = await axiosInstance.post(`/lead/updateSanction/${panNumber}`, data);

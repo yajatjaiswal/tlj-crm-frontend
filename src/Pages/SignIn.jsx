@@ -12,11 +12,27 @@ import {
 } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { signIn } from "../services/functions/user";
+import { confirmAuthenticator, setupAuthenticator, signIn, verifyAuthenticator } from "../services/functions/user";
 import { useDispatch } from "react-redux";
 import { loginAction } from "../redux/slices/user";
 import toast from "react-hot-toast";
 import SvgLoader from "../ui/SvgLoader";
+import {
+  AuthenticatorCodeStep,
+  AuthenticatorSetupStep,
+} from "./AuthenticatorLogin";
+
+const messageFrom = (error, fallback = "An unexpected error occurred") => {
+  const data = error.response?.data;
+  return (
+    (typeof data === "string" && data.trim()) ||
+    data?.message ||
+    data?.error ||
+    data?.msg ||
+    error.message ||
+    fallback
+  );
+};
 import BrandWordmark from "../Components/BrandWordmark";
 
 const GEO_OPTIONS = {
@@ -119,7 +135,15 @@ const SignIn = () => {
     general: "",
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [step, setStep] = useState("credentials");
+  const [mfaToken, setMfaToken] = useState("");
+  const [setupToken, setSetupToken] = useState("");
+  const [qrDataUrl, setQrDataUrl] = useState("");
+  const [manualKey, setManualKey] = useState("");
+  const [code, setCode] = useState("");
   const locationRef = useRef(null);
+  const credentialsRef = useRef(formData);
+  credentialsRef.current = formData;
 
   useEffect(() => {
     let cancelled = false;
@@ -160,38 +184,108 @@ const SignIn = () => {
     return isValid;
   };
 
+  const completeLogin = (data) => {
+    const employee = data?.employee;
+    const roles = Array.isArray(employee?.roles) ? employee.roles : null;
+    if (!data?.token || !roles?.length) {
+      setIsSubmitting(false);
+      const errorMessage = data?.message || "Sign-in did not finish. Set up your authenticator and try again.";
+      setErrors((prev) => ({ ...prev, general: errorMessage }));
+      return;
+    }
+    toast.success("Logged in successfully");
+    localStorage.setItem("token", data.token);
+    queryClient.setQueryData("user", data);
+
+    const { f_name, l_name, email } = employee;
+    dispatch(loginAction({
+      roles,
+      f_name,
+      l_name,
+      email: email || credentialsRef.current.email,
+    }));
+    const landingRole = String(roles[0] || "").toLowerCase();
+    navigate(
+      landingRole === "quality-checker"
+        ? "/quality-checker/location-suspicious-leads"
+        : landingRole === "hr-team"
+          ? "/hr-team/add-employee"
+          : `/${landingRole}`
+    );
+  };
+
+  const showAuthError = (error) => {
+    setIsSubmitting(false);
+    const errorMessage = messageFrom(error);
+    setErrors((prev) => ({ ...prev, general: errorMessage }));
+    toast.error(errorMessage);
+  };
+
+  const setupLock = useRef(false);
+  const beginSetup = async (credentials) => {
+    if (setupLock.current) return;
+    setupLock.current = true;
+    setIsSubmitting(true);
+    setErrors({ email: "", password: "", general: "" });
+    try {
+      const locationPayload = await resolveSignInLocation(locationRef.current);
+      locationRef.current = locationPayload;
+      const data = await setupAuthenticator({
+        email: credentials.email,
+        password: credentials.password,
+        latitude: locationPayload.latitude,
+        longitude: locationPayload.longitude,
+      });
+      setSetupToken(data.setupToken);
+      setQrDataUrl(data.qrDataUrl || "");
+      setManualKey(data.manualKey || "");
+      setCode("");
+      setStep("setup");
+    } catch (error) {
+      setStep("credentials");
+      showAuthError(error);
+    } finally {
+      setupLock.current = false;
+      setIsSubmitting(false);
+    }
+  };
+  const beginSetupRef = useRef(beginSetup);
+  beginSetupRef.current = beginSetup;
+
   const { mutate: mutateLogin, isPending: isMutating } = useMutation({
     mutationFn: signIn,
     onSuccess: (data) => {
-      toast.success("Logged in successfully");
-      if (data.token) {
-        localStorage.setItem("token", data.token);
+      if (data?.mfaRequired) {
+        setMfaToken(data.mfaToken);
+        setCode("");
+        setErrors({ email: "", password: "", general: "" });
+        setStep("authenticator");
+        setIsSubmitting(false);
+        return;
       }
-      queryClient.setQueryData("user", data);
-      const roles = data.employee.roles;
+      if (data?.mfaSetupRequired) {
+        setCode("");
+        setErrors({ email: "", password: "", general: "" });
+        setIsSubmitting(false);
+        if (data.setupToken && data.qrDataUrl) {
+          setSetupToken(data.setupToken);
+          setQrDataUrl(data.qrDataUrl);
+          setManualKey(data.manualKey || "");
+          setStep("setup");
+          return;
+        }
+        beginSetupRef.current(credentialsRef.current);
+        return;
+      }
+      completeLogin(data);
+    },
+    onError: showAuthError,
+  });
 
-      const { f_name, l_name, email } = data.employee;
-      dispatch(loginAction({ roles, f_name, l_name, email: email || formData.email }));
-      const landingRole = String(roles[0] || "").toLowerCase();
-      navigate(
-        landingRole === "quality-checker"
-          ? "/quality-checker/location-suspicious-leads"
-          : `/${landingRole}`
-      );
-    },
-    onError: (error) => {
-      setIsSubmitting(false);
-      const data = error.response?.data;
-      const errorMessage =
-        (typeof data === "string" && data.trim()) ||
-        data?.message ||
-        data?.error ||
-        data?.msg ||
-        error.message ||
-        "An unexpected error occurred";
-      setErrors((prev) => ({ ...prev, general: errorMessage }));
-      toast.error(errorMessage);
-    },
+  const { mutate: mutateVerify, isPending: isVerifying } = useMutation({
+    mutationFn: verifyAuthenticator,
+    onSuccess: completeLogin,
+    onError: showAuthError,
   });
 
   const handleInputChange = (e) => {
@@ -224,6 +318,51 @@ const SignIn = () => {
   const togglePasswordVisibility = () => {
     setShowPassword(!showPassword);
   };
+
+  const backToCredentials = () => {
+    setStep("credentials");
+    setCode("");
+    setMfaToken("");
+    setSetupToken("");
+    setErrors({ email: "", password: "", general: "" });
+    setIsSubmitting(false);
+  };
+
+  const requireCode = () => {
+    if (/^\d{6}$/.test(code)) return true;
+    const errorMessage = "Enter the 6-digit code from your authenticator app.";
+    setErrors((prev) => ({ ...prev, general: errorMessage }));
+    toast.error(errorMessage);
+    return false;
+  };
+
+  const handleAuthenticatorSubmit = (event) => {
+    event.preventDefault();
+    if (!requireCode()) return;
+    setIsSubmitting(true);
+    mutateVerify({ mfaToken, code });
+  };
+
+  const handleConfirm = async (event) => {
+    event.preventDefault();
+    if (!requireCode()) return;
+    setIsSubmitting(true);
+    try {
+      const locationPayload = await resolveSignInLocation(locationRef.current);
+      locationRef.current = locationPayload;
+      const data = await confirmAuthenticator({
+        setupToken,
+        code,
+        latitude: locationPayload.latitude,
+        longitude: locationPayload.longitude,
+      });
+      completeLogin(data);
+    } catch (error) {
+      showAuthError(error);
+    }
+  };
+
+  const authBusy = isSubmitting || isMutating || isVerifying;
 
   return (
     <div className="flex min-h-screen flex-col bg-[#1A1A1A] lg:grid lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:bg-white">
@@ -320,7 +459,7 @@ const SignIn = () => {
 
       <section className="relative z-10 flex flex-1 flex-col rounded-t-[1.75rem] bg-white px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-7 sm:px-8 lg:min-h-screen lg:rounded-none lg:bg-[#f8fafc] lg:px-12 lg:py-0">
         <div className="mx-auto flex w-full max-w-[420px] flex-1 flex-col justify-start lg:justify-center">
-          <form onSubmit={handleSubmit} className="flex flex-col gap-4 lg:gap-5">
+          <div className="flex flex-col gap-4 lg:gap-5">
             <div className="text-center lg:text-left">
               <img
                 src="./images/product-logo.png"
@@ -342,6 +481,34 @@ const SignIn = () => {
                 <span>{errors.general}</span>
               </div>
             )}
+
+            {step === "authenticator" ? (
+              <AuthenticatorCodeStep
+                email={formData.email}
+                code={code}
+                onCodeChange={(value) => {
+                  setCode(value);
+                  setErrors((prev) => ({ ...prev, general: "" }));
+                }}
+                onSubmit={handleAuthenticatorSubmit}
+                onBack={backToCredentials}
+                isSubmitting={authBusy}
+              />
+            ) : step === "setup" ? (
+              <AuthenticatorSetupStep
+                qrDataUrl={qrDataUrl}
+                manualKey={manualKey}
+                code={code}
+                onCodeChange={(value) => {
+                  setCode(value);
+                  setErrors((prev) => ({ ...prev, general: "" }));
+                }}
+                onSubmit={handleConfirm}
+                onBack={backToCredentials}
+                isSubmitting={authBusy}
+              />
+            ) : (
+            <form onSubmit={handleSubmit} className="flex flex-col gap-4 lg:gap-5">
 
             <div className="flex flex-col gap-1.5">
               <label htmlFor="email" className="text-sm font-medium text-brand-dark">
@@ -417,10 +584,10 @@ const SignIn = () => {
 
             <button
               type="submit"
-              disabled={isSubmitting || isMutating}
+              disabled={authBusy}
               className="mt-1 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-brand px-4 py-3.5 text-base font-semibold text-white shadow-sm transition hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-60 lg:min-h-0 lg:py-3 lg:text-sm"
             >
-              {isSubmitting || isMutating ? (
+              {isMutating ? (
                 <span className="flex items-center gap-2">
                   <SvgLoader /> Signing in...
                 </span>
@@ -436,7 +603,9 @@ const SignIn = () => {
               <span className="text-red-500">*</span> Kindly login using your
               authenticated credentials.
             </p>
-          </form>
+            </form>
+            )}
+          </div>
         </div>
       </section>
     </div>

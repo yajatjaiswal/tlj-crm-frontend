@@ -18,6 +18,7 @@ import {
   RotateCcw,
   RotateCw,
   Shield,
+  UserCog,
   MapPin,
   User,
   Calendar,
@@ -30,7 +31,11 @@ import { useEffect, useMemo } from "react";
 import { useLocation } from "react-router-dom";
 import { setRole } from "../redux/slices/user";
 import { useIsTeamLead } from "../hooks/useIsTeamLead";
-import { isGeofenceWhitelistPermissionEmail } from "../constants/permissionEmails";
+import {
+  isGeofenceWhitelistPermissionEmail,
+  canAddEmployee,
+  canManageEmployees,
+} from "../constants/permissionEmails";
 
 const roles = {
   admin: [
@@ -45,6 +50,7 @@ const roles = {
       icon: <LayoutDashboard />,
     },
     { path: "admin/add-employee", label: "Add Employee", icon: <Users /> },
+    { path: "admin/manage-employees", label: "Manage Employees", icon: <UserCog /> },
     {
       path: "admin/geofence-whitelist",
       label: "Geofence Whitelist",
@@ -233,6 +239,10 @@ const roles = {
       label: "Confirmation Pending Disbursal",
       icon: <CreditCard />,
     },
+  ],
+  "hr-team": [
+    { path: "hr-team/add-employee", label: "Add Employee", icon: <Users /> },
+    { path: "hr-team/manage-employees", label: "Manage Employees", icon: <UserCog /> },
   ],
   "quality-checker": [
     {
@@ -509,6 +519,7 @@ const MobileToggleButton = styled.button`
 function AppSideBar({ onToggle, isCollapsed: isMinimized }) {
   const userRole = useSelector((state) => state.user.selectedRole);
   const userEmail = useSelector((state) => state.user.email);
+  const userRoles = useSelector((state) => state.user.allRoles);
   const dispatch = useDispatch();
   const location = useLocation();
   const { isTeamLead } = useIsTeamLead();
@@ -536,8 +547,15 @@ function AppSideBar({ onToggle, isCollapsed: isMinimized }) {
     if (isProfileRoute) return roles["profile"] || [];
 
     const roleItems = (roles[userRole?.toLowerCase()] || []).filter(
-      (item) =>
-        !item.requiresGeofenceWhitelistEmail || canManageGeofenceWhitelist
+      (item) => {
+        if (item.path === "admin/add-employee" || item.path === "hr-team/add-employee") {
+          return canAddEmployee(userRoles, userEmail);
+        }
+        if (item.path === "admin/manage-employees" || item.path === "hr-team/manage-employees") {
+          return canManageEmployees(userRoles, userEmail);
+        }
+        return !item.requiresGeofenceWhitelistEmail || canManageGeofenceWhitelist;
+      }
     );
     if (userRole?.toLowerCase() !== "sales-ops") return roleItems;
 
@@ -550,7 +568,7 @@ function AppSideBar({ onToggle, isCollapsed: isMinimized }) {
         ? { ...item, path: dashboardPath }
         : item
     );
-  }, [isProfileRoute, userRole, isTeamLead, canManageGeofenceWhitelist]);
+  }, [isProfileRoute, userRole, isTeamLead, canManageGeofenceWhitelist, userEmail, userRoles]);
 
   const isSalesOpsDashboardActive = (pathname) =>
     pathname.includes("/sales-ops/my-performance") ||

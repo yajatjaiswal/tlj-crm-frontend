@@ -402,6 +402,7 @@ function AppHeader({ isSidebarCollapsed, hideSidebar = false }) {
     if (newRole === "marketing") rolePath = "/marketing";
     if (newRole === "quality-checker")
       rolePath = "/quality-checker/location-suspicious-leads";
+    if (newRole === "hr-team") rolePath = "/hr-team/add-employee";
     navigate(rolePath, { replace: true });
   };
 
@@ -682,9 +683,14 @@ function AppHeader({ isSidebarCollapsed, hideSidebar = false }) {
   ];
 
   const showHeaderLogo = hideSidebar || isSidebarCollapsed;
+  const currentRole = getCurrentRoleFromPath();
   const isQualityCheckerView =
-    getCurrentRoleFromPath() === "quality-checker" ||
+    currentRole === "quality-checker" ||
     window.location.pathname.startsWith("/quality-checker");
+  const isHrTeamView =
+    currentRole === "hr-team" ||
+    window.location.pathname.startsWith("/hr-team");
+  const hideLeadSearch = isQualityCheckerView || isHrTeamView;
 
   return (
     <StyledHeader $reserveToggleSpace={!hideSidebar && isSidebarCollapsed}>
@@ -696,7 +702,7 @@ function AppHeader({ isSidebarCollapsed, hideSidebar = false }) {
         ) : null}
       </HeaderLeft>
       <SearchContainer data-search-container $hideSidebar={hideSidebar}>
-        {isQualityCheckerView ? null : (
+        {hideLeadSearch ? null : (
         <>
         <SearchBox $isFocused={isInputFocused} data-tour="global-search">
           <SearchActionButton

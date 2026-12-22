@@ -111,7 +111,7 @@ export default function ProductTour() {
   const role = (location.pathname.split("/")[1] || "").toLowerCase();
   const canSwitchRole =
     user?.allRoles?.includes("ADMIN") || (user?.allRoles?.length || 0) > 1;
-  const hasSearch = role !== "quality-checker";
+  const hasSearch = role !== "quality-checker" && role !== "hr-team";
   const roleTour = useMemo(
     () => getProductTour(role, { canSwitchRole, hasSearch }),
     [role, canSwitchRole, hasSearch]

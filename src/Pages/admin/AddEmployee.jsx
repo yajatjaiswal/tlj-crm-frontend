@@ -11,11 +11,24 @@ import {
   Shield,
 } from "lucide-react";
 import { useMutation } from "@tanstack/react-query";
+import { useSelector } from "react-redux";
 import { addNewEmployee } from "../../services/functions/admin";
+import {
+  canAddEmployee,
+  isHrTeamRole,
+} from "../../constants/permissionEmails";
 import toast from "react-hot-toast";
 import SvgLoader from "../../ui/SvgLoader";
 
 const AddEmployee = () => {
+  const signedInEmail = useSelector((state) => state.user.email);
+  const signedInRoles = useSelector((state) => state.user.allRoles);
+  const isAllowed = canAddEmployee(signedInRoles, signedInEmail);
+  const isHrTeamUser =
+    isHrTeamRole(signedInRoles) &&
+    !(Array.isArray(signedInRoles) ? signedInRoles : []).some(
+      (item) => String(item || "").toUpperCase() === "ADMIN"
+    );
   const [selectedRoles, setSelectedRoles] = useState([]);
   const [showPassword, setShowPassword] = useState(false);
   const [errors, setErrors] = useState({});
@@ -26,7 +39,8 @@ const AddEmployee = () => {
     "DISBURSAL-HEAD",
     "ADMIN",
     "MARKETING",
-    "QUALITY-CHECKER"
+    "QUALITY-CHECKER",
+    "HR-TEAM",
   ];
 
   const emailRegex = /^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,4}$/;
@@ -84,14 +98,17 @@ const AddEmployee = () => {
 
     if (selectedRoles.includes("ADMIN")) return;
 
-    if (role === "QUALITY-CHECKER") {
-      setSelectedRoles(
-        selectedRoles.includes("QUALITY-CHECKER") ? [] : ["QUALITY-CHECKER"]
-      );
+    if (role === "QUALITY-CHECKER" || role === "HR-TEAM") {
+      setSelectedRoles(selectedRoles.includes(role) ? [] : [role]);
       return;
     }
 
-    if (selectedRoles.includes("QUALITY-CHECKER")) return;
+    if (
+      selectedRoles.includes("QUALITY-CHECKER") ||
+      selectedRoles.includes("HR-TEAM")
+    ) {
+      return;
+    }
 
     setSelectedRoles((prevRoles) =>
       prevRoles.includes(role)
@@ -135,6 +152,14 @@ const AddEmployee = () => {
       setErrors((prev) => ({ ...prev, [name]: "" }));
     }
   };
+
+  if (!isAllowed) {
+    return (
+      <div className="p-6">
+        <p className="text-sm text-red-600">You are not allowed to add employees.</p>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-100 to-gray-50 py-12 px-4 sm:px-6 lg:px-8">
@@ -347,17 +372,26 @@ const AddEmployee = () => {
               </label>
               <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
                 {roles
-                  .filter(
-                    (role) =>
-                      !(selectedRoles.includes("ADMIN") && role === "QUALITY-CHECKER")
-                  )
+                  .filter((role) => {
+                    if (isHrTeamUser && role === "ADMIN") return false;
+                    if (
+                      selectedRoles.includes("ADMIN") &&
+                      (role === "QUALITY-CHECKER" || role === "HR-TEAM")
+                    ) {
+                      return false;
+                    }
+                    return true;
+                  })
                   .map((role) => {
                   const isSelected = selectedRoles.includes(role);
+                  const isExclusiveRole =
+                    role === "QUALITY-CHECKER" || role === "HR-TEAM";
                   const isLocked =
                     (selectedRoles.includes("ADMIN") && role !== "ADMIN") ||
                     (selectedRoles.includes("QUALITY-CHECKER") &&
-                      role !== "QUALITY-CHECKER");
-                  const isRadio = role === "QUALITY-CHECKER";
+                      role !== "QUALITY-CHECKER") ||
+                    (selectedRoles.includes("HR-TEAM") && role !== "HR-TEAM");
+                  const isRadio = isExclusiveRole;
 
                   return (
                   <div
