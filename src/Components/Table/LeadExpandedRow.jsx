@@ -30,6 +30,37 @@ import AuditSummary from "../Modals/AuditSummary";
 import { getAuditSummary } from "../../services/functions/credit-analyst";
 import { holdNewLeadWithRemark } from "../../services/functions/lead-details";
 import ConfirmationModal from "../ConfirmationModal";
+
+const ADDITIONAL_DOCUMENT_ACCEPT =
+  ".jpg,.jpeg,.png,.pdf,.mp4,.mov,.webm,.3gp,.mkv,.avi";
+const ADDITIONAL_DOCUMENT_EXTENSIONS = [
+  ".jpg",
+  ".jpeg",
+  ".png",
+  ".pdf",
+  ".mp4",
+  ".mov",
+  ".webm",
+  ".3gp",
+  ".mkv",
+  ".avi",
+];
+
+const isAllowedAdditionalDocument = (file) => {
+  const name = String(file?.name || "").toLowerCase();
+  const type = String(file?.type || "").toLowerCase();
+  if (
+    type === "image/jpeg" ||
+    type === "image/jpg" ||
+    type === "image/png" ||
+    type === "application/pdf" ||
+    type.startsWith("video/")
+  ) {
+    return true;
+  }
+  return ADDITIONAL_DOCUMENT_EXTENSIONS.some((ext) => name.endsWith(ext));
+};
+
 const getSummaryBasePath = (pathname) => {
   if (pathname.includes("/sales-ops/allocated-marketing")) {
     return "/sales-ops/allocated-marketing";
@@ -249,13 +280,12 @@ const LeadExpandedRow = ({ row, isDarkMode, handleReject, isLeadRejected, mutate
 
   const handleDocumentChange = (e) => {
     const files = Array.from(e.target.files);
-    const maxFileSize = 10 * 1024 * 1024;
     const validFiles = [];
     const newPreviews = [];
 
     files.forEach(file => {
-      if (file.size > maxFileSize) {
-        toast.error(`${file.name} is larger than 10MB`);
+      if (!isAllowedAdditionalDocument(file)) {
+        toast.error(`${file.name} is not a supported file type`);
         return;
       }
       validFiles.push(file);
@@ -314,6 +344,14 @@ const LeadExpandedRow = ({ row, isDarkMode, handleReject, isLeadRejected, mutate
 
   const isPdfFile = (fileType) => {
     return fileType === 'application/pdf';
+  };
+
+  const isVideoFile = (fileType, fileName = "") => {
+    if (fileType?.startsWith("video/")) return true;
+    const name = String(fileName).toLowerCase();
+    return [".mp4", ".mov", ".webm", ".3gp", ".mkv", ".avi"].some((ext) =>
+      name.endsWith(ext)
+    );
   };
 
   const openPreview = (preview, index) => {
@@ -637,7 +675,7 @@ const LeadExpandedRow = ({ row, isDarkMode, handleReject, isLeadRejected, mutate
                             onChange={handleDocumentChange}
                             className="hidden"
                             multiple
-                            accept=".jpg,.jpeg,.png,.pdf"
+                            accept={ADDITIONAL_DOCUMENT_ACCEPT}
                           />
                           <label
                             htmlFor="additionalDocument"
@@ -655,6 +693,7 @@ const LeadExpandedRow = ({ row, isDarkMode, handleReject, isLeadRejected, mutate
                                       const preview = enablePreviewMode ? documentPreviews[index] : null;
                                       const isImage = isImageFile(preview?.type);
                                       const isPdf = isPdfFile(preview?.type);
+                                      const isVideo = isVideoFile(preview?.type, preview?.name);
 
                                       return (
                                         <div key={index} className="bg-gray-50 rounded-lg p-2 border border-gray-200">
@@ -721,6 +760,22 @@ const LeadExpandedRow = ({ row, isDarkMode, handleReject, isLeadRejected, mutate
                                                     <p className="text-xs text-gray-500">Click to preview</p>
                                                   </div>
                                                 </div>
+                                              ) : isVideo ? (
+                                                <div
+                                                  className="w-full h-32 rounded border border-gray-300 overflow-hidden cursor-pointer bg-black"
+                                                  onClick={(e) => {
+                                                    e.preventDefault();
+                                                    e.stopPropagation();
+                                                    openPreview(preview, index);
+                                                  }}
+                                                >
+                                                  <video
+                                                    src={preview.url}
+                                                    className="w-full h-full object-contain"
+                                                    muted
+                                                    playsInline
+                                                  />
+                                                </div>
                                               ) : null}
                                             </div>
                                           )}
@@ -733,7 +788,7 @@ const LeadExpandedRow = ({ row, isDarkMode, handleReject, isLeadRejected, mutate
                               ) : (
                                 <>
                                   <p className="text-sm text-gray-600">Drag & drop or click to browse</p>
-                                  <p className="mt-0.5 text-[11px] text-gray-500">Supported: .jpg, .jpeg, .png, .pdf</p>
+                                  <p className="mt-0.5 text-[11px] text-gray-500">Supported: .jpg, .jpeg, .png, .pdf, .mp4, .mov, .webm</p>
                                 </>
                               )}
                             </div>
@@ -956,6 +1011,13 @@ const LeadExpandedRow = ({ row, isDarkMode, handleReject, isLeadRejected, mutate
                   src={previewModal.url}
                   className="w-full h-[85vh] border border-gray-300 rounded-lg"
                   title={previewModal.name}
+                />
+              ) : isVideoFile(previewModal.type, previewModal.name) ? (
+                <video
+                  src={previewModal.url}
+                  className="max-w-full max-h-[85vh] mx-auto rounded-lg bg-black"
+                  controls
+                  playsInline
                 />
               ) : (
                 <div className="text-center py-8">

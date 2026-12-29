@@ -163,7 +163,7 @@ const SearchResult = () => {
                     showAssignee={true}
                     hideSelectColumn={true}
                     showSource={true}
-                    showCommentColumn={false}
+                    showCommentColumn={true}
                   />
                 </thead>
                 <tbody className="divide-y divide-gray-200 bg-white">
@@ -180,7 +180,7 @@ const SearchResult = () => {
                     isDetailedViewNeeded={true}
                     showAssignee={true}
                     showSource={true}
-                    showCommentColumn={false}
+                    showCommentColumn={true}
                     searchResultLayout={true}
                     onDetailsClick={handleDetailsClick}
                   />
@@ -311,7 +311,7 @@ const SearchResult = () => {
                       showAssignee={true}
                       hideSelectColumn={true}
                       showSource={true}
-                      showCommentColumn={false}
+                      showCommentColumn={true}
                     />
                   </thead>
                   <tbody className="divide-y divide-gray-200 bg-white">
@@ -330,7 +330,7 @@ const SearchResult = () => {
                           isDetailedViewNeeded={true}
                           showAssignee={true}
                           showSource={true}
-                          showCommentColumn={false}
+                          showCommentColumn={true}
                           searchResultLayout={true}
                           onDetailsClick={handleDetailsClick}
                         />

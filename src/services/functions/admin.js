@@ -109,10 +109,20 @@ export const getPaymentStatusCollectionList = async (
     return {
       success: body?.success !== false,
       paymentStatus: body?.paymentStatus,
+      fromDate: body?.fromDate ?? null,
+      toDate: body?.toDate ?? null,
+      amountDiffSum: Number(body?.amountDiffSum) || 0,
       data: Array.isArray(body?.data) ? body.data : [],
     };
   } catch {
-    return { success: false, paymentStatus: null, data: [] };
+    return {
+      success: false,
+      paymentStatus: null,
+      fromDate: null,
+      toDate: null,
+      amountDiffSum: 0,
+      data: [],
+    };
   }
 };
 

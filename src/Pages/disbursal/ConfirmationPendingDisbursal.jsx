@@ -184,7 +184,8 @@ const ConfirmationPendingDisbursal = () => {
                       showStatus={true}
                       showEmail={false}
                       data={data[0]}
-                      showSource={true}
+                      showSource={false}
+                      showAssignee={true}
                       showSelectColumn
                     />
                   </thead>
@@ -204,7 +205,8 @@ const ConfirmationPendingDisbursal = () => {
                           isManualDisbursal={true}
                           isSelectButtonNeeded={true}
                           toggleSelection={toggleSelection}
-                          showSource={true}
+                          showSource={false}
+                          showAssignee={true}
                         />
                         {expandedRow === row.id && (
                           <LeadExpandedRow

@@ -339,7 +339,7 @@ function DashboardDisbursedLeads() {
                       onSort={handleSort}
                       showAssignee={true}
                       showSource={true}
-                      showCommentColumn={false}
+                      showCommentColumn={true}
                     />
                   </thead>
                   <tbody>
@@ -359,7 +359,7 @@ function DashboardDisbursedLeads() {
                           showLoanAmount={true}
                           showAssignee={true}
                           showSource={true}
-                          showCommentColumn={false}
+                          showCommentColumn={true}
                           isDetailedViewNeeded={true}
                         />
                         {expandedRow === row.id && (

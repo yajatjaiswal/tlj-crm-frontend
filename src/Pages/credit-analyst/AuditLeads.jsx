@@ -310,7 +310,7 @@ const AuditLeads = () => {
               <div className="h-full overflow-x-auto overflow-y-auto">
                 <table className="w-full min-w-[900px]">
                   <thead className="sticky top-0 z-10 bg-slate-50/70">
-                    <TableHeader showSource={true} showCommentColumn={false} showSelectColumn />
+                    <TableHeader showSource={true} showCommentColumn={true} showSelectColumn />
                   </thead>
                   <tbody>
                     {filteredData.map((row) => (
@@ -330,7 +330,7 @@ const AuditLeads = () => {
                           actionButtonText="Assigning..."
                           modalButtonText="Assign"
                           showSource={true}
-                          showCommentColumn={false}
+                          showCommentColumn={true}
                         />
                       </React.Fragment>
                     ))}

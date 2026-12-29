@@ -633,7 +633,7 @@ const BreRejectedLeads = () => {
                   <thead className="sticky top-0 z-10 bg-slate-50/70">
                     <TableHeader
                       showSource={true}
-                      showCommentColumn={false}
+                      showCommentColumn={true}
                       showStatus={true}
                       showSalary={true}
                       showSalaryDate={true}
@@ -660,7 +660,7 @@ const BreRejectedLeads = () => {
                           actionButtonText="Assigning..."
                           modalButtonText="Assign"
                           showSource={true}
-                          showCommentColumn={false}
+                          showCommentColumn={true}
                           showStatus={true}
                           showSalary={true}
                           showSalaryDate={true}

@@ -94,6 +94,36 @@ import EmailEditField from "../../Components/EmailEditField";
 import LoanCalculator from "../screener/components/LoanCalculator";
 import { isEditSanctionPermissionEmail } from "../../constants/permissionEmails";
 
+const ADDITIONAL_DOCUMENT_ACCEPT =
+  ".jpg,.jpeg,.png,.pdf,.mp4,.mov,.webm,.3gp,.mkv,.avi";
+const ADDITIONAL_DOCUMENT_EXTENSIONS = [
+  ".jpg",
+  ".jpeg",
+  ".png",
+  ".pdf",
+  ".mp4",
+  ".mov",
+  ".webm",
+  ".3gp",
+  ".mkv",
+  ".avi",
+];
+
+const isAllowedAdditionalDocument = (file) => {
+  const name = String(file?.name || "").toLowerCase();
+  const type = String(file?.type || "").toLowerCase();
+  if (
+    type === "image/jpeg" ||
+    type === "image/jpg" ||
+    type === "image/png" ||
+    type === "application/pdf" ||
+    type.startsWith("video/")
+  ) {
+    return true;
+  }
+  return ADDITIONAL_DOCUMENT_EXTENSIONS.some((ext) => name.endsWith(ext));
+};
+
 const tabs = [
   { id: "customer", label: "Customer Details", icon: User },
   { id: "loan", label: "Loan Details", icon: Building2 },
@@ -574,6 +604,10 @@ const CustomerModal = ({
     const files = Array.from(e.target.files || []);
     const maxFileSize = 10 * 1024 * 1024;
     const validFiles = files.filter((file) => {
+      if (!isAllowedAdditionalDocument(file)) {
+        toast.error(`${file.name} is not a supported file type`);
+        return false;
+      }
       if (file.size > maxFileSize) {
         toast.error(`${file.name} is larger than 10MB`);
         return false;
@@ -1551,7 +1585,7 @@ const CustomerModal = ({
                           </span>
                           <div className="text-left">
                             <p className="text-xs font-semibold text-slate-800 sm:text-sm">Upload Additional Documents</p>
-                            <p className="text-[11px] text-slate-500">Attach JPG, PNG or PDF files up to 10MB each</p>
+                            <p className="text-[11px] text-slate-500">Attach JPG, PNG, PDF or video files up to 10MB each</p>
                           </div>
                         </div>
                         <ChevronDown
@@ -1624,7 +1658,7 @@ const CustomerModal = ({
                                 onChange={handleDocumentChange}
                                 className="hidden"
                                 multiple
-                                accept=".jpg,.jpeg,.png,.pdf"
+                                accept={ADDITIONAL_DOCUMENT_ACCEPT}
                               />
                               <label
                                 htmlFor="additionalDocumentModal"
@@ -1660,7 +1694,7 @@ const CustomerModal = ({
                                   ) : (
                                     <>
                                       <p className="text-sm text-gray-600">Drag & drop or click to browse</p>
-                                      <p className="mt-0.5 text-[11px] text-gray-500">Supported: .jpg, .jpeg, .png, .pdf</p>
+                                      <p className="mt-0.5 text-[11px] text-gray-500">Supported: .jpg, .jpeg, .png, .pdf, .mp4, .mov, .webm</p>
                                     </>
                                   )}
                                 </div>

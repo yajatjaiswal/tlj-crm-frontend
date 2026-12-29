@@ -166,6 +166,8 @@ const PAYMENT_STATUS_LABELS = {
 const PAYMENT_STATUS_SORTABLE_COLUMNS = {
   ...OVERDUE_DAY_WISE_SORTABLE_COLUMNS,
   daysdiff: "number",
+  actualrepaymentamount: "number",
+  amountdiff: "number",
 };
 
 function getOverdueSortableColumnMeta(key) {
@@ -2562,6 +2564,14 @@ export default function Dashboard() {
                       ? ` · ${paymentStatusListRows.length} records`
                       : ""}
                   </p>
+                  {!isPaymentStatusListLoading ? (
+                    <p className="mt-2 inline-flex items-center rounded-full bg-red-50 px-2.5 py-1 text-sm font-semibold text-red-700 ring-1 ring-red-200">
+                      Amount diff sum: ₹
+                      {Math.ceil(
+                        Number(paymentStatusListResponse?.amountDiffSum) || 0
+                      ).toLocaleString()}
+                    </p>
+                  ) : null}
                 </div>
                 <button
                   type="button"

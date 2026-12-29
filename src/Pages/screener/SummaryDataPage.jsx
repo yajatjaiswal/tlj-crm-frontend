@@ -274,11 +274,42 @@ const getDocumentLabel = (doc) => {
   return formatDocumentType(doc?.document_type);
 };
 
+const ADDITIONAL_DOCUMENT_ACCEPT =
+  ".jpg,.jpeg,.png,.pdf,.mp4,.mov,.webm,.3gp,.mkv,.avi";
+const ADDITIONAL_DOCUMENT_EXTENSIONS = [
+  ".jpg",
+  ".jpeg",
+  ".png",
+  ".pdf",
+  ".mp4",
+  ".mov",
+  ".webm",
+  ".3gp",
+  ".mkv",
+  ".avi",
+];
+
+const isAllowedAdditionalDocument = (file) => {
+  const name = String(file?.name || "").toLowerCase();
+  const type = String(file?.type || "").toLowerCase();
+  if (
+    type === "image/jpeg" ||
+    type === "image/jpg" ||
+    type === "image/png" ||
+    type === "application/pdf" ||
+    type.startsWith("video/")
+  ) {
+    return true;
+  }
+  return ADDITIONAL_DOCUMENT_EXTENSIONS.some((ext) => name.endsWith(ext));
+};
+
 const getDocumentFileType = (url) => {
   if (!url) return "unknown";
   const path = url.toLowerCase().split("?")[0];
   if (/\.(jpe?g|png|gif|webp|bmp|svg)$/.test(path)) return "image";
   if (/\.pdf$/.test(path)) return "pdf";
+  if (/\.(mp4|mov|webm|3gp|mkv|avi)$/.test(path)) return "video";
   return "unknown";
 };
 
@@ -2728,8 +2759,10 @@ const InlineUploadSection = ({
 
   const handleFile = (f) => {
     if (!f) return;
-    const allowed = ["image/jpeg", "image/jpg", "image/png", "application/pdf"];
-    if (!allowed.includes(f.type)) { toast.error("Only jpg, jpeg, png, pdf allowed"); return; }
+    if (!isAllowedAdditionalDocument(f)) {
+      toast.error("Only jpg, jpeg, png, pdf, and video files allowed");
+      return;
+    }
     setFile(f);
   };
 
@@ -2844,13 +2877,13 @@ const InlineUploadSection = ({
         ) : (
           <>
             <p className="text-xs font-semibold text-slate-700">Drag & drop or click to browse</p>
-            <p className="text-[10px] text-slate-500">Supported: jpg, jpeg, png, pdf</p>
+            <p className="text-[10px] text-slate-500">Supported: jpg, jpeg, png, pdf, mp4, mov, webm</p>
           </>
         )}
         <input
           ref={fileInputRef}
           type="file"
-          accept=".jpg,.jpeg,.png,.pdf"
+          accept={ADDITIONAL_DOCUMENT_ACCEPT}
           className="hidden"
           onChange={(e) => handleFile(e.target.files[0])}
         />
@@ -3127,8 +3160,9 @@ const SummaryDataPage = () => {
     try {
       const response = await getDocumentByLink(documentUrl);
       if (response?.downloadUrl) {
-        const fileType =
-          getDocumentFileType(response.downloadUrl) || getDocumentFileType(documentUrl);
+        const fromDownload = getDocumentFileType(response.downloadUrl);
+        const fromOriginal = getDocumentFileType(documentUrl);
+        const fileType = fromDownload !== "unknown" ? fromDownload : fromOriginal;
         setDocumentPreview({
           isOpen: true,
           url: response.downloadUrl,
@@ -4876,6 +4910,13 @@ const SummaryDataPage = () => {
                   src={documentPreview.url}
                   alt={documentPreview.name}
                   className="mx-auto max-h-[80vh] max-w-full rounded-lg object-contain"
+                />
+              ) : documentPreview.fileType === "video" ? (
+                <video
+                  src={documentPreview.url}
+                  className="mx-auto max-h-[80vh] max-w-full rounded-lg bg-black"
+                  controls
+                  playsInline
                 />
               ) : (
                 <iframe

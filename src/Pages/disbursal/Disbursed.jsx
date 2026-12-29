@@ -121,6 +121,7 @@ const Disbursed = () => {
                       showEmail={false}
                       data={data[0]}
                       showSource={true}
+                      showAssignee={true}
                     />
                   </thead>
                   <tbody>
@@ -137,6 +138,7 @@ const Disbursed = () => {
                           showEmail={false}
                           isSelectButtonNeeded={false}
                           showSource={true}
+                          showAssignee={true}
                         />
                         {expandedRow === row.id && (
                           <LeadExpandedRow

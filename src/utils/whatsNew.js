@@ -20,6 +20,46 @@ export const WHATS_NEW_STORAGE_KEY = "tlj-crm:whats-new:seen-ids";
 
 export const WHATS_NEW_ITEMS = [
   {
+    id: "recovered-amount-diff-sort-2026-12",
+    title: "Sort recovered amount lists",
+    summary:
+      "Recovered Amount lists can now be sorted by Actual Repayment Amount and Amount Diff.",
+    points: [
+      "Open PP, DD, or OD on Recovered Amount Breakup.",
+      "Click Actual Repayment Amount or Amount Diff to sort the list.",
+      "Click again to reverse the order.",
+    ],
+    date: "2026-12-28",
+    tag: "Improved",
+    roles: ["ADMIN"],
+  },
+  {
+    id: "recovered-amount-diff-sum-2026-12",
+    title: "Amount diff on recovered collections",
+    summary:
+      "The Recovered Amount list now shows the total amount difference for the selected period.",
+    points: [
+      "Open PP, DD, or OD on Recovered Amount Breakup.",
+      "Amount diff sum appears in red at the top of the list, as a loss.",
+    ],
+    date: "2026-12-26",
+    tag: "New",
+    roles: ["ADMIN"],
+  },
+  {
+    id: "additional-document-video-upload-2026-12",
+    title: "Upload videos as additional documents",
+    summary:
+      "Additional document upload now accepts video files along with images and PDFs.",
+    points: [
+      "Upload from the expanded lead row, Complete Details, or Summary Data.",
+      "Supported videos include mp4, mov, and webm.",
+      "You can preview a selected video before upload.",
+    ],
+    date: "2026-12-25",
+    tag: "Improved",
+  },
+  {
     id: "authenticator-login-2026-12-16",
     title: "Sign in with an authenticator app",
     summary:
