@@ -3,8 +3,9 @@ import { createPortal } from "react-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSelector } from "react-redux";
 import toast from "react-hot-toast";
-import { UserCog, Search, X, AlertTriangle, Pencil, ArrowUp, ArrowDown } from "lucide-react";
+import { UserCog, Search, X, AlertTriangle, Pencil, ArrowUp, ArrowDown, KeyRound } from "lucide-react";
 import {
+  changeManagedEmployeePassword,
   getAllEmployees,
   resetEmployeeAuthenticator,
   setManagedEmployeeActive,
@@ -28,6 +29,7 @@ const initials = (name) => {
 };
 
 const emptyForm = { f_name: "", l_name: "", email: "", mobile: "" };
+const emptyPasswordForm = { newPassword: "", confirmPassword: "" };
 
 const fieldClass =
   "w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-800 outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/20";
@@ -42,6 +44,8 @@ const ManageEmployees = () => {
   const [idSort, setIdSort] = useState("asc");
   const [dialog, setDialog] = useState(null);
   const [form, setForm] = useState(emptyForm);
+  const [passwordForm, setPasswordForm] = useState(emptyPasswordForm);
+  const [showPassword, setShowPassword] = useState(false);
   const [formError, setFormError] = useState("");
 
   const { data: employees = [], isLoading, isError } = useQuery({
@@ -127,12 +131,33 @@ const ManageEmployees = () => {
     },
   });
 
-  const isPending = editMutation.isPending || statusMutation.isPending || resetMutation.isPending;
+  const passwordMutation = useMutation({
+    mutationFn: changeManagedEmployeePassword,
+    onSuccess: (data) => {
+      setDialog(null);
+      setPasswordForm(emptyPasswordForm);
+      setShowPassword(false);
+      toast.success(data?.message || "Password changed.");
+    },
+    onError: (error) => {
+      const message = error.message || "Could not change the password.";
+      setFormError(message);
+      toast.error(message);
+    },
+  });
+
+  const isPending =
+    editMutation.isPending ||
+    statusMutation.isPending ||
+    resetMutation.isPending ||
+    passwordMutation.isPending;
 
   const closeDialog = () => {
     if (isPending) return;
     setDialog(null);
     setFormError("");
+    setPasswordForm(emptyPasswordForm);
+    setShowPassword(false);
   };
 
   useEffect(() => {
@@ -153,6 +178,34 @@ const ManageEmployees = () => {
     });
     setFormError("");
     setDialog({ type: "edit", employee });
+  };
+
+  const openPassword = (employee) => {
+    setPasswordForm(emptyPasswordForm);
+    setShowPassword(false);
+    setFormError("");
+    setDialog({ type: "password", employee });
+  };
+
+  const savePassword = (event) => {
+    event.preventDefault();
+    const email = String(dialog?.employee?.email || "").trim().toLowerCase();
+    const newPassword = passwordForm.newPassword;
+    const confirmPassword = passwordForm.confirmPassword;
+    if (!email) {
+      setFormError("This employee has no email, so the password cannot be changed.");
+      return;
+    }
+    if (!newPassword || !confirmPassword) {
+      setFormError("Enter the new password twice.");
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      setFormError("Passwords do not match.");
+      return;
+    }
+    setFormError("");
+    passwordMutation.mutate({ email, newpassword: newPassword });
   };
 
   const saveEdit = (event) => {
@@ -203,7 +256,7 @@ const ManageEmployees = () => {
           <div className="min-w-0">
             <h1 className="text-base font-semibold text-slate-900">Manage employees</h1>
             <p className="mt-0.5 text-sm text-slate-500">
-              Edit a name, email, or mobile number, turn access on or off, or reset an authenticator.
+              Edit a name, email, or mobile number, change a password, turn access on or off, or reset an authenticator.
             </p>
           </div>
         </div>
@@ -216,8 +269,18 @@ const ManageEmployees = () => {
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder="Search by name, id, email, or mobile"
-                className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-3 text-sm text-slate-800 outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/20"
+                className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-10 text-sm text-slate-800 outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/20"
               />
+              {query ? (
+                <button
+                  type="button"
+                  onClick={() => setQuery("")}
+                  className="absolute right-2.5 top-1/2 inline-flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-md text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+                  aria-label="Clear search"
+                >
+                  <X size={14} />
+                </button>
+              ) : null}
             </div>
             <div className="flex shrink-0 rounded-xl border border-slate-200 bg-white p-1">
               {[
@@ -326,6 +389,13 @@ const ManageEmployees = () => {
                     </button>
                     <button
                       type="button"
+                      onClick={() => openPassword(employee)}
+                      className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
+                    >
+                      Change password
+                    </button>
+                    <button
+                      type="button"
                       onClick={() => setDialog({ type: "status", employee })}
                       disabled={ownAccount && active}
                       title={ownAccount && active ? "You cannot deactivate your own account" : undefined}
@@ -381,14 +451,20 @@ const ManageEmployees = () => {
               <div className="flex items-start justify-between gap-3 px-5 pt-5">
                 <div
                   className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${
-                    dialog.type === "edit"
+                    dialog.type === "edit" || dialog.type === "password"
                       ? "bg-brand/10 text-brand"
                       : dialog.type === "status" && !selectedActive
                         ? "bg-emerald-50 text-emerald-600"
                         : "bg-rose-50 text-rose-600"
                   }`}
                 >
-                  {dialog.type === "edit" ? <Pencil size={18} /> : <AlertTriangle size={20} />}
+                  {dialog.type === "edit" ? (
+                    <Pencil size={18} />
+                  ) : dialog.type === "password" ? (
+                    <KeyRound size={18} />
+                  ) : (
+                    <AlertTriangle size={20} />
+                  )}
                 </div>
                 <button
                   type="button"
@@ -470,6 +546,66 @@ const ManageEmployees = () => {
                       className="inline-flex min-w-[7rem] items-center justify-center rounded-lg bg-brand px-3.5 py-2 text-sm font-semibold text-white transition hover:bg-brand-hover disabled:opacity-70"
                     >
                       {editMutation.isPending ? "Saving..." : "Save"}
+                    </button>
+                  </div>
+                </form>
+              ) : dialog.type === "password" ? (
+                <form onSubmit={savePassword}>
+                  <div className="px-5 pb-5 pt-3">
+                    <h2 id="manage-employee-title" className="text-base font-semibold text-slate-900">
+                      Change password for {selectedName}
+                    </h2>
+                    <p className="mt-1 text-sm text-slate-500">{selected.email || "No email"}</p>
+                    <label className="mt-4 block text-sm">
+                      <span className="mb-1 block font-medium text-slate-700">New password</span>
+                      <input
+                        type={showPassword ? "text" : "password"}
+                        value={passwordForm.newPassword}
+                        onChange={(event) =>
+                          setPasswordForm((current) => ({ ...current, newPassword: event.target.value }))
+                        }
+                        className={fieldClass}
+                        autoComplete="new-password"
+                      />
+                    </label>
+                    <label className="mt-3 block text-sm">
+                      <span className="mb-1 block font-medium text-slate-700">Confirm password</span>
+                      <input
+                        type={showPassword ? "text" : "password"}
+                        value={passwordForm.confirmPassword}
+                        onChange={(event) =>
+                          setPasswordForm((current) => ({ ...current, confirmPassword: event.target.value }))
+                        }
+                        className={fieldClass}
+                        autoComplete="new-password"
+                      />
+                    </label>
+                    <label className="mt-3 flex items-center gap-2 text-sm text-slate-600">
+                      <input
+                        type="checkbox"
+                        checked={showPassword}
+                        onChange={(event) => setShowPassword(event.target.checked)}
+                        className="size-4 accent-brand"
+                      />
+                      Show password
+                    </label>
+                    {formError && <p className="mt-3 text-sm text-red-600">{formError}</p>}
+                  </div>
+                  <div className="flex items-center justify-end gap-2 border-t border-slate-200 bg-slate-50 px-5 py-3">
+                    <button
+                      type="button"
+                      onClick={closeDialog}
+                      disabled={isPending}
+                      className="rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-100 disabled:opacity-50"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="submit"
+                      disabled={isPending}
+                      className="inline-flex min-w-[7rem] items-center justify-center rounded-lg bg-brand px-3.5 py-2 text-sm font-semibold text-white transition hover:bg-brand-hover disabled:opacity-70"
+                    >
+                      {passwordMutation.isPending ? "Saving..." : "Change password"}
                     </button>
                   </div>
                 </form>

@@ -313,6 +313,19 @@ export const setManagedEmployeeActive = async ({ id, is_active }) => {
   }
 };
 
+
+export const changeManagedEmployeePassword = async ({ email, newpassword }) => {
+  try {
+    const res = await axiosInstance.put("/employee/change-password", {
+      email,
+      newpassword,
+    });
+    return res.data;
+  } catch (error) {
+    throw new Error(error.response?.data?.message || "Could not change the password.");
+  }
+};
+
 export const updateSanctionAmount = async (panNumber, data) => {
   try {
     // const res = await axiosInstance.post(`/lead/updateSanction/${panNumber}`, data);
